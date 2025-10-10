@@ -12,7 +12,7 @@ if (!MONGO_URI) {
 
 mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
     .then(() => console.log('Connected to MongoDB'))
-    .catch(err => console.error('Could not connect to MongoDB', err));
+    .catch(error => console.error('Could not connect to MongoDB', error));
 
 const orderSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' },
@@ -47,12 +47,20 @@ app.get('/pedidos', async (req, res) => {
     try {
         const orders = await Order.find().sort({ createdAt: -1 });
         return res.json(orders);
-    } catch (err) {
-        console.error(err);
+    } catch (error) {
+        console.error(error);
         return res.status(500).json({ error: 'Erro ao buscar pedidos' });
     }
 });
 
 app.listen(4000, () => {
     console.log('Order service running on port 4000');
+});
+
+mongoose.connection.db.orders.deleteMany({ email: null }, function(error, result) {
+    if (error) {
+        console.log("Error removing orders with null email:", error);
+    } else {
+        console.log("Removed orders with null email:", result.deletedCount);
+    }
 });

@@ -38,18 +38,27 @@ app.post('/usuarios', async (req, res) => {
             await axios.post('http://localhost:4000/pedidos', {userId: saved._id, items: [],
                 total: 0
             });
-        }catch (err){
+        }catch (error){
             console.error('Erro ao criar pedido para o usuário:', err);
         }
         return res.status(201).json(saved);
 
     } catch (error) {
         console.error(error);
-        if(err.code === 11000) return res.status(400).json({error: 'Email já foi cadastrado'})
+        if(error.code === 11000) return res.status(400).json({error: 'Email já foi cadastrado'})
     }
     return res.status(500).json({error:'Erro ao criar o usuário'})
 });
 
+app.get('/usuarios', async (req, res) => {
+  try {
+    const users = await User.find().sort({ createdAt: -1 });
+    return res.json(users);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro ao buscar usuários' });
+  }
+});
 
 app.listen(3000, () => {
     console.log('Order service running on port 3000');
