@@ -57,10 +57,11 @@ app.listen(4000, () => {
     console.log('Order service running on port 4000');
 });
 
-mongoose.connection.db.orders.deleteMany({ email: null }, function(error, result) {
-    if (error) {
-        console.log("Error removing orders with null email:", error);
-    } else {
-        console.log("Removed orders with null email:", result.deletedCount);
-    }
-});
+(async () => {
+  try {
+    const result = await Order.deleteMany({ email: null });
+    console.log("Removed orders with null email:", result.deletedCount);
+  } catch (error) {
+    console.error("Error removing orders with null email:", error);
+  }
+})();

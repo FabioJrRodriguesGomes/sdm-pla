@@ -25,7 +25,7 @@ const User = mongoose.model('User', userSchema);
 
 app.post('/usuarios', async (req, res) => {
     try {
-        const { name= '',email } = req.body;
+        const { name = '', email } = req.body;
 
         if (!email) {
             return res.status(400).json({ error: 'User email is required' });
@@ -34,30 +34,44 @@ app.post('/usuarios', async (req, res) => {
         const user = new User({ name, email });
         const saved = await user.save();
 
-        try{
-            await axios.post('http://localhost:4000/pedidos', {userId: saved._id, items: [],
+        try {
+            await axios.post('http://localhost:4000/pedidos', {
+                userId: saved._id, items: [],
                 total: 0
             });
-        }catch (error){
+        } catch (error) {
             console.error('Erro ao criar pedido para o usuário:', err);
         }
         return res.status(201).json(saved);
 
     } catch (error) {
         console.error(error);
-        if(error.code === 11000) return res.status(400).json({error: 'Email já foi cadastrado'})
+        if (error.code === 11000) return res.status(400).json({ error: 'Email já foi cadastrado' })
     }
-    return res.status(500).json({error:'Erro ao criar o usuário'})
+    return res.status(500).json({ error: 'Erro ao criar o usuário' })
 });
 
 app.get('/usuarios', async (req, res) => {
-  try {
-    const users = await User.find().sort({ createdAt: -1 });
-    return res.json(users);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Erro ao buscar usuários' });
-  }
+    try {
+        const users = await User.find().sort({ createdAt: -1 });
+        return res.json(users);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Erro ao buscar usuários' });
+    }
+});
+
+app.get('usuarios/:id', async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json
+            ({ error: 'Usuário não encontrado' });
+
+        res.json(user);
+
+    } catch (error) {
+        res.status(400).json({ error: 'Id inválido' });
+    }
 });
 
 app.listen(3000, () => {
